@@ -7,7 +7,10 @@ authors = [
     { name = "Alfonso Ortega", email = "al427544@uji.es" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
+]
 
 [project.scripts]
 siq-proyecto = "siq_proyecto:main"
@@ -15,3 +18,9 @@ siq-proyecto = "siq_proyecto:main"
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
