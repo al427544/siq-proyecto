@@ -1,0 +1,30 @@
+nombre: prueba
+unidad_tiempo: días
+moneda: €
+actividades:
+- id: A
+  nombre: Planificar
+  precedentes: []
+  duracion: 1
+  reduccion_max: 0
+  coste: 0
+  coste_reduccion: 0
+  recurso: 0
+- id: B
+  nombre: Diseñar
+  precedentes:
+  - A
+  duracion: 1
+  reduccion_max: 0
+  coste: 0
+  coste_reduccion: 0
+  recurso: 0
+- id: C
+  nombre: Implementar
+  precedentes:
+  - B
+  duracion: 1
+  reduccion_max: 0
+  coste: 0
+  coste_reduccion: 0
+  recurso: 0
