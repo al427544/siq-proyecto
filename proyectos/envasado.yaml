@@ -1,0 +1,40 @@
+nombre: envasado
+unidad_tiempo: días
+moneda: €
+actividades:
+- id: A
+  nombre: Comprar la máquina
+  precedentes: []
+  duracion: 14
+  reduccion_max: 0
+  coste: 0
+  coste_reduccion: 0
+  recurso: 0
+- id: C
+  nombre: Formar al personal
+  precedentes:
+  - B
+  duracion: 3
+  reduccion_max: 0
+  coste: 0.0
+  coste_reduccion: 0.0
+  recurso: 0.0
+- id: B
+  nombre: Instalar la máquina
+  precedentes:
+  - A
+  duracion: 7
+  reduccion_max: 0
+  coste: 0
+  coste_reduccion: 0
+  recurso: 0
+- id: D
+  nombre: Hacer las pruebas
+  precedentes:
+  - B
+  - C
+  duracion: 2
+  reduccion_max: 0
+  coste: 0
+  coste_reduccion: 0
+  recurso: 0
