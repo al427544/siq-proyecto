@@ -29,7 +29,8 @@ def llamar(nombre, args=None):
 def test_herramientas_registradas():
     tools = {t.name: t for t in asyncio.run(servidor.mcp.list_tools())}
     assert set(tools) == {"cargar_proyecto", "ver_proyecto",
-                          "validar_proyecto", "modificar_actividad"}
+                        "validar_proyecto", "modificar_actividad",
+                        "transporte"}
     assert tools["cargar_proyecto"].input_schema["required"] == ["nombre"]
 
 
@@ -68,7 +69,8 @@ def test_un_cambio_invalido_no_guarda_nada(base):
 
 def test_sin_proyecto_cargado():
     for nombre, args in [("ver_proyecto", {}), ("validar_proyecto", {}),
-                         ("modificar_actividad", {"id": "A", "duracion": 1})]:
+                        ("modificar_actividad", {"id": "A", "duracion": 1}),
+                        ("transporte", {})]:
         assert "No hay proyecto cargado" in llamar(nombre, args)["error"]
 
 
@@ -76,3 +78,16 @@ def test_sin_proyecto_cargado():
 def test_nombre_no_valido(nombre):
     assert "error" in llamar("cargar_proyecto", {"nombre": nombre})
     assert contexto.ACTIVO is None
+
+def test_transporte():
+    llamar("cargar_proyecto", {"nombre": "ejemplo"})
+    r = llamar("transporte")
+    assert r["coste"] == 240
+    assert r["resumen"].startswith("Coste mínimo de transporte: 240 u.m.")
+
+def test_transporte_con_errores():
+    llamar("cargar_proyecto", {"nombre": "nuevo"})                 # vacío: sin abastecimiento
+    assert "abastecimiento" in llamar("transporte")["error"]
+    llamar("cargar_proyecto", {"nombre": "ejemplo"})
+    contexto.ACTIVO.abastecimiento.destinos[0].demanda = 10_000    # más de lo que se produce
+    assert llamar("transporte")["error"] == "El proyecto no es válido"
