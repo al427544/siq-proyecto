@@ -30,7 +30,7 @@ def test_herramientas_registradas():
     tools = {t.name: t for t in asyncio.run(servidor.mcp.list_tools())}
     assert set(tools) == {"cargar_proyecto", "ver_proyecto",
                           "validar_proyecto", "modificar_actividad",
-                          "transporte", "camino_critico"}
+                          "transporte", "camino_critico", "cerrar_plantas", "localizar_planta"}
     assert tools["cargar_proyecto"].input_schema["required"] == ["nombre"]
 
 
@@ -70,7 +70,8 @@ def test_un_cambio_invalido_no_guarda_nada(base):
 def test_sin_proyecto_cargado():
     for nombre, args in [("ver_proyecto", {}), ("validar_proyecto", {}),
                          ("modificar_actividad", {"id": "A", "duracion": 1}),
-                         ("transporte", {}), ("camino_critico", {})]:
+                         ("transporte", {}), ("camino_critico", {}),
+                         ("cerrar_plantas", {"n_plantas": 2}), ("localizar_planta", {})]:
         assert "No hay proyecto cargado" in llamar(nombre, args)["error"]
 
 
@@ -99,3 +100,18 @@ def test_camino_critico():
     assert r["criticas"] == ["B", "D", "E", "F"]
     llamar("modificar_actividad", {"id": "A", "duracion": 10})   # A pasa a ser crítica
     assert llamar("camino_critico")["duracion"] == 39
+
+def test_cerrar_plantas():
+    llamar("cargar_proyecto", {"nombre": "ejemplo"})
+    assert llamar("cerrar_plantas", {"n_plantas": 2})["coste"] == 270
+    r = llamar("cerrar_plantas", {"n_plantas": 2, "con_coste_fijo": True})
+    assert r["plantas_abiertas"] == ["P1", "P3"]
+    assert "entre 1 y 3" in llamar("cerrar_plantas", {"n_plantas": 9})["error"]
+    assert "no se cubre" in llamar("cerrar_plantas", {"n_plantas": 1})["error"]
+
+
+def test_localizar_planta():
+    llamar("cargar_proyecto", {"nombre": "ejemplo"})
+    assert llamar("localizar_planta")["candidatas"] == ["2-L", "3-S"]
+    llamar("cargar_proyecto", {"nombre": "nuevo"})       # vacío: sin candidatas
+    assert "candidatas" in llamar("localizar_planta")["error"]
